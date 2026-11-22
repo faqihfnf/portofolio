@@ -198,7 +198,8 @@ export default async function BookDetailPage({ params }: PageProps) {
             {/* "!" diperlukan: kolom ini ber-data-no-justify, yang memaksa semua isinya rata kiri */}
             {book.synopsis && <p className="mt-6 leading-relaxed text-justify! text-[var(--ed-text-secondary)]">{book.synopsis}</p>}
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+            {/* Mobile: badge di kiri, ikon bagikan di ujung kanan (satu baris). Desktop: "Bagikan" tepat setelah badge */}
+            <div className="mt-6 flex items-start justify-between gap-4 md:items-center md:justify-start md:gap-5">
               <ul className="flex flex-wrap gap-2">
                 {infoChips.map((chip) => (
                   <li key={chip} className="rounded-[2px] border border-[var(--ed-border)] px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-[var(--ed-text-secondary)]">
@@ -207,7 +208,7 @@ export default async function BookDetailPage({ params }: PageProps) {
                 ))}
               </ul>
 
-              <ShareMenu url={pageUrl} text={`${book.title} — ebook gratis:`} />
+              <ShareMenu url={pageUrl} text={`${book.title} — ebook gratis:`} compactOnMobile className="shrink-0" />
             </div>
           </div>
         </header>

@@ -107,18 +107,21 @@ export default async function BlogDetailPage({ params }: PageProps) {
         <h1 className="ed-serif mt-8 text-3xl leading-tight tracking-tight md:text-[2.5rem] md:leading-[1.2]">{page.title}</h1>
 
         {/* Meta: tanggal + kategori kecil */}
-        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.18em] text-[var(--ed-text-muted)]">
-          {page.date && (
-            <span>
-              {new Date(page.date).toLocaleDateString("id-ID", {
-                year: "numeric",
-                month: "long",
-                day: "numeric",
-              })}
-            </span>
-          )}
-          {page.tags.length > 0 && <span>{page.tags.slice(0, 3).join(" · ")}</span>}
-          <ShareMenu url={`https://faqih.id/blog/${slug}`} text={page.title} />
+        {/* Mobile: tanggal & tag di kiri, ikon bagikan di ujung kanan. Desktop: "Bagikan" tepat setelah tag */}
+        <div className="mt-4 flex items-start justify-between gap-4 md:items-center md:justify-start">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] uppercase tracking-[0.18em] text-[var(--ed-text-muted)]">
+            {page.date && (
+              <span>
+                {new Date(page.date).toLocaleDateString("id-ID", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
+              </span>
+            )}
+            {page.tags.length > 0 && <span>{page.tags.slice(0, 3).join(" · ")}</span>}
+          </div>
+          <ShareMenu url={`https://faqih.id/blog/${slug}`} text={page.title} compactOnMobile className="shrink-0" />
         </div>
 
         {/* Cover image */}

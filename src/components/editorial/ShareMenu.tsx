@@ -16,6 +16,8 @@ interface ShareMenuProps {
   /** Teks pengantar untuk WhatsApp (LinkedIn & Facebook hanya menerima URL) */
   text: string;
   className?: string;
+  /** Di mobile tampil sebagai ikon bulat saja (untuk ditaruh di ujung kanan baris), di desktop ikon + teks */
+  compactOnMobile?: boolean;
 }
 
 interface ShareTarget {
@@ -45,7 +47,7 @@ async function copyText(value: string) {
   }
 }
 
-export default function ShareMenu({ url, text, className }: ShareMenuProps) {
+export default function ShareMenu({ url, text, className, compactOnMobile = false }: ShareMenuProps) {
   const menuId = useId();
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -111,10 +113,14 @@ export default function ShareMenu({ url, text, className }: ShareMenuProps) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        className="ed-link inline-flex cursor-pointer items-center gap-2 text-[11px] uppercase tracking-[0.18em] underline"
+        className={cn(
+          "ed-link inline-flex cursor-pointer items-center gap-2 text-[11px] uppercase tracking-[0.18em] underline",
+          // Mobile: ikon bulat kecil agar muat di ujung baris; desktop: ikon + teks
+          compactOnMobile && "size-8 justify-center rounded-full border border-[var(--ed-border)] hover:border-[var(--ed-accent)] md:size-auto md:rounded-none md:border-0",
+        )}
       >
         <Share2 size={14} strokeWidth={1.5} aria-hidden="true" />
-        Bagikan
+        <span className={compactOnMobile ? "sr-only md:not-sr-only" : undefined}>Bagikan</span>
       </button>
 
       <AnimatePresence>
@@ -129,7 +135,11 @@ export default function ShareMenu({ url, text, className }: ShareMenuProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.15 }}
-            className="absolute left-0 top-full z-30 mt-3 min-w-[200px] normal-case tracking-normal overflow-hidden rounded-[2px] border border-[var(--ed-border)] bg-[var(--ed-bg)] py-1.5 shadow-xl"
+            className={cn(
+              "absolute top-full z-30 mt-3 min-w-[200px] normal-case tracking-normal overflow-hidden rounded-[2px] border border-[var(--ed-border)] bg-[var(--ed-bg)] py-1.5 shadow-xl",
+              // Tombol ada di ujung kanan (mobile) → menu dibuka ke kiri supaya tidak keluar layar
+              compactOnMobile ? "right-0 md:left-0 md:right-auto" : "left-0",
+            )}
           >
             {targets.map(({ label, icon: Icon, href }) => (
               <li key={label} role="none">
