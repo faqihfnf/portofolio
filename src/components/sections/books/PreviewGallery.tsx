@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import type { BookImage } from "@/services/books/types";
 import NotionImage from "@/components/ui/NotionImage";
@@ -28,25 +28,65 @@ export default function PreviewGallery({ images, title }: { images: BookImage[];
     };
   }, [isOpen, total]);
 
+  // Carousel satu baris: tombol panah hanya muncul kalau gambar melebihi yang muat di layar
+  const trackRef = useRef<HTMLUListElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(false);
+
+  const updateArrows = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    setCanPrev(track.scrollLeft > 1);
+    setCanNext(track.scrollLeft + track.clientWidth < track.scrollWidth - 1);
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    updateArrows();
+    const observer = new ResizeObserver(updateArrows);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [updateArrows, total]);
+
+  // Geser satu "halaman" (2 gambar di mobile, 3 di desktop); scroll-snap merapikan posisinya
+  const slide = (direction: 1 | -1) => trackRef.current?.scrollBy({ left: direction * trackRef.current.clientWidth, behavior: "smooth" });
+
   const step = (delta: number) => setActiveIndex((i) => (i === null ? i : (i + delta + total) % total));
   const navButton = "absolute top-1/2 -translate-y-1/2 cursor-pointer p-3 text-white/70 transition-colors hover:text-white";
+  const slideButton =
+    "absolute top-1/2 z-10 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[var(--ed-border)] bg-[var(--ed-bg)]/90 text-[var(--ed-text)] shadow-md backdrop-blur-sm transition-colors hover:border-[var(--ed-accent)] hover:text-[var(--ed-accent)]";
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-        {images.map((image, index) => (
-          <li key={image.url}>
-            <button
-              type="button"
-              onClick={() => setActiveIndex(index)}
-              aria-label={`Perbesar pratinjau halaman ${index + 1}`}
-              className="group block w-full cursor-zoom-in overflow-hidden rounded-[2px] border border-[var(--ed-border)] bg-[var(--ed-bg-elevated)] transition-colors hover:border-[var(--ed-accent)]"
-            >
-              <NotionImage src={image.url} alt={`Pratinjau halaman ${index + 1} — ${title}`} width={500} height={700} sizes="(min-width: 640px) 200px, 50vw" loading="lazy" className="aspect-[5/7] w-full object-cover object-top" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <div className="relative">
+        {canPrev && (
+          <button type="button" onClick={() => slide(-1)} aria-label="Geser ke pratinjau sebelumnya" className={`${slideButton} -left-3`}>
+            <ChevronLeft size={18} strokeWidth={1.5} />
+          </button>
+        )}
+        {canNext && (
+          <button type="button" onClick={() => slide(1)} aria-label="Geser ke pratinjau berikutnya" className={`${slideButton} -right-3`}>
+            <ChevronRight size={18} strokeWidth={1.5} />
+          </button>
+        )}
+
+        {/* Satu baris saja: 2 gambar per layar di mobile, 3 di desktop; sisanya digeser (swipe / tombol panah) */}
+        <ul ref={trackRef} onScroll={updateArrows} className="ed-scroll-x flex snap-x snap-mandatory gap-4">
+          {images.map((image, index) => (
+            <li key={image.url} className="shrink-0 basis-[calc((100%-1rem)/2)] snap-start md:basis-[calc((100%-2rem)/3)]">
+              <button
+                type="button"
+                onClick={() => setActiveIndex(index)}
+                aria-label={`Perbesar pratinjau halaman ${index + 1}`}
+                className="group block w-full cursor-zoom-in overflow-hidden rounded-[2px] border border-[var(--ed-border)] bg-[var(--ed-bg-elevated)] transition-colors hover:border-[var(--ed-accent)]"
+              >
+                <NotionImage src={image.url} alt={`Pratinjau halaman ${index + 1} — ${title}`} width={500} height={700} sizes="(min-width: 768px) 200px, 50vw" loading="lazy" className="aspect-[5/7] w-full object-cover object-top" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
 
       {isOpen && (
         <div role="dialog" aria-modal="true" aria-label={`Pratinjau halaman ${activeIndex + 1} dari ${total}`} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-4 md:p-10" onClick={() => setActiveIndex(null)}>

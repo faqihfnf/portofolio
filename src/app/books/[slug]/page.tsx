@@ -170,9 +170,7 @@ export default async function BookDetailPage({ params }: PageProps) {
           <div data-no-justify className="min-w-0">
             {(book.category || book.topics.length > 0) && (
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] uppercase tracking-[0.18em] text-[var(--ed-text-muted)]">
-                {book.category && (
-                  <span className="text-[var(--ed-accent)]">{book.category}</span>
-                )}
+                {book.category && <span className="text-[var(--ed-accent)]">{book.category}</span>}
                 {book.topics.map((topic) => (
                   <span key={topic}>
                     <span aria-hidden="true" className="mr-3 text-[var(--ed-border)]">
@@ -197,7 +195,8 @@ export default async function BookDetailPage({ params }: PageProps) {
 
             <p className="ed-serif mt-4 text-lg italic leading-relaxed text-[var(--ed-text-secondary)]">{getAuthorLine(book)}</p>
 
-            {book.synopsis && <p className="mt-6 max-w-xl leading-relaxed text-[var(--ed-text-secondary)]">{book.synopsis}</p>}
+            {/* "!" diperlukan: kolom ini ber-data-no-justify, yang memaksa semua isinya rata kiri */}
+            {book.synopsis && <p className="mt-6 leading-relaxed text-justify! text-[var(--ed-text-secondary)]">{book.synopsis}</p>}
 
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
               <ul className="flex flex-wrap gap-2">
