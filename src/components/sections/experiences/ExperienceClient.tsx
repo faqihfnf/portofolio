@@ -24,15 +24,7 @@ export default function ExperienceClient() {
     <div className={`${fraunces.variable} ${inter.variable} editorial min-h-screen`}>
       <section className="mx-auto w-full max-w-5xl px-6 pb-20 pt-28 md:px-10 md:pb-28 md:pt-36">
         <AnimateOnScroll immediate>
-          <SectionHeader
-            tag={t("experience.tag")}
-            title={
-              <>
-                {t("experience.heading")} <em className="ed-accent-em">{t("experience.heading-emphasis")}</em>
-              </>
-            }
-            description={t("experience.description")}
-          />
+          <SectionHeader tag={t("experience.tag")} title={t("experience.title")} description={t("experience.description")} />
         </AnimateOnScroll>
 
         {/* Tab — teks minimal dengan underline bronze */}

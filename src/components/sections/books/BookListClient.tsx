@@ -60,15 +60,7 @@ export default function BookListClient({ books }: { books: Book[] }) {
     <div className={`${fraunces.variable} ${inter.variable} editorial min-h-screen`}>
       <section className="mx-auto w-full max-w-5xl px-6 pb-20 pt-28 md:px-10 md:pb-28 md:pt-36">
         <AnimateOnScroll immediate>
-          <SectionHeader
-            tag={t("books.tag")}
-            title={
-              <>
-                {t("books.title")} <span className="ed-accent-em">{t("books.title-emphasis")}</span>
-              </>
-            }
-            description={t("books.description")}
-          />
+          <SectionHeader tag={t("books.tag")} title={t("books.title")} description={t("books.description")} />
         </AnimateOnScroll>
 
         {/* Search bar — sama dengan halaman blog: garis bawah saja */}

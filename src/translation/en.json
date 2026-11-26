@@ -163,8 +163,7 @@
 
   "books": {
     "tag": "Books",
-    "title": "Free",
-    "title-emphasis": "Ebooks",
+    "title": "My Books",
     "description": "A collection of my translations and writings in PDF.",
     "filter-label": "Filter by topic",
     "all": "All",
@@ -182,8 +181,6 @@
   },
   "experience": {
     "tag": "Experience",
-    "heading": "My Experience",
-    "heading-emphasis": "& Journey",
     "title": "My Experience",
     "description": "My professional journey in HR and software engineering.",
     "hr": {

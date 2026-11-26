@@ -162,8 +162,7 @@
   },
   "books": {
     "tag": "Buku",
-    "title": "Ebook",
-    "title-emphasis": "Gratis",
+    "title": "Buku Saya",
     "description": "Kumpulan terjemahan dan tulisan saya dalam format PDF.",
     "filter-label": "Filter topik",
     "all": "Semua",
@@ -181,8 +180,6 @@
   },
   "experience": {
     "tag": "Pengalaman",
-    "heading": "Pengalaman",
-    "heading-emphasis": "& Perjalanan",
     "title": "Pengalaman Saya",
     "description": "Perjalanan profesional saya dalam bidang HR dan software engineering.",
     "hr": {
