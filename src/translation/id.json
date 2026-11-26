@@ -243,11 +243,13 @@
     "send": "Kirim Pesan",
     "sending": "Mengirim...",
     "send-error": "Pesan gagal dikirim. Silakan coba lagi, atau kirim email langsung ke faqih.fnf@gmail.com.",
+    "verify-error": "Verifikasi keamanan belum berhasil. Muat ulang halaman, lalu coba lagi.",
     "errors": {
       "name-min": "Nama minimal 2 karakter",
       "email-invalid": "Format email belum benar",
       "subject-min": "Subjek minimal 5 karakter",
-      "message-min": "Pesan minimal 10 karakter"
+      "message-min": "Pesan minimal 10 karakter",
+      "too-long": "Isian terlalu panjang"
     },
     "info-title": "Info Kontak",
     "phone": "Telepon",

@@ -1,21 +1,12 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import emailjs from "@emailjs/browser";
 import { EditorialButton } from "@/components/editorial/EditorialButton";
 import EditorialDialog from "@/components/editorial/EditorialDialog";
+import Turnstile, { type TurnstileHandle } from "@/components/ui/Turnstile";
+import { contactFormSchema, type ContactFormData, type ContactRequest, type ContactResponse } from "@/services/contact/contactSchema";
 import { useTranslation } from "react-i18next";
-
-// Pesan error berupa key terjemahan, diterjemahkan saat ditampilkan supaya ikut bahasa yang dipilih
-const contactSchema = z.object({
-  name: z.string().min(2, "contact.errors.name-min"),
-  email: z.string().email("contact.errors.email-invalid"),
-  subject: z.string().min(5, "contact.errors.subject-min"),
-  message: z.string().min(10, "contact.errors.message-min"),
-});
-type ContactFormData = z.infer<typeof contactSchema>;
 
 // Label terhubung ke input lewat htmlFor, pesan error lewat id `${id}-error` (dipakai aria-describedby)
 function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
@@ -46,41 +37,58 @@ export function ContactForm() {
   const [isSending, setIsSending] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
   const [senderName, setSenderName] = useState("");
-  const [sendError, setSendError] = useState(false);
+  // Key terjemahan pesan gagal (null = tidak ada error)
+  const [sendError, setSendError] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileHandle>(null);
   const {
     register,
     handleSubmit,
     formState: { errors },
     reset,
   } = useForm<ContactFormData>({
-    resolver: zodResolver(contactSchema),
+    resolver: zodResolver(contactFormSchema),
+    defaultValues: { name: "", email: "", subject: "", message: "", hpCheck: "" },
   });
 
   const { t } = useTranslation();
 
   const onSubmit = async (data: ContactFormData) => {
     setIsSending(true);
-    setSendError(false);
+    setSendError(null);
+
+    let turnstileToken: string;
     try {
-      await emailjs.send(
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID!,
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID!,
-        {
-          user_name: data.name,
-          user_email: data.email,
-          subject: data.subject,
-          message: data.message,
-        },
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY!,
-      );
-      setSenderName(data.name.split(" ")[0]);
+      if (!turnstileRef.current) throw new Error("Turnstile belum siap");
+      turnstileToken = await turnstileRef.current.getToken();
+    } catch (error) {
+      console.error("Turnstile:", error);
+      turnstileRef.current?.reset();
+      setSendError("contact.verify-error");
+      setIsSending(false);
+      return;
+    }
+
+    try {
+      const payload: ContactRequest = { ...data, turnstileToken };
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result: ContactResponse = await response.json().catch(() => ({ ok: false }));
+
+      if (!response.ok || !result.ok) {
+        setSendError(result.error ?? "contact.send-error");
+        return;
+      }
+      setSenderName(data.name.trim().split(" ")[0]);
       reset();
       setShowSuccess(true);
-    } catch (err) {
-      const detail = (err as { text?: string })?.text ?? (err as Error)?.message ?? "Unknown error";
-      console.error("EmailJS error:", detail, err);
-      setSendError(true);
+    } catch {
+      setSendError("contact.send-error");
     } finally {
+      // Token Turnstile hanya sekali pakai
+      turnstileRef.current?.reset();
       setIsSending(false);
     }
   };
@@ -88,7 +96,7 @@ export function ContactForm() {
   return (
     <div>
       <h2 className="ed-serif text-2xl tracking-tight">{t("contact.form-title")}</h2>
-      <form className="mt-8 space-y-8" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="mt-8 space-y-8" onSubmit={(e) => handleSubmit(onSubmit)(e)} onFocus={() => turnstileRef.current?.prepare()} noValidate>
         {/* Name */}
         <Field id="name" label={t("contact.name")} error={errors.name?.message && t(errors.name.message)}>
           <input id="name" autoComplete="name" {...register("name")} {...errorProps("name", errors.name?.message)} className={underlineInput} placeholder={t("contact.name-placeholder")} />
@@ -106,10 +114,19 @@ export function ContactForm() {
           <textarea id="message" rows={5} {...register("message")} {...errorProps("message", errors.message?.message)} className={`${underlineInput} resize-none`} placeholder={t("contact.message-placeholder")} />
         </Field>
 
-        {/* Pesan gagal kirim — sebelumnya memakai alert() berbahasa Inggris */}
+        {/* Honeypot — tersembunyi dari pengunjung, hanya bot yang mengisinya */}
+        <div aria-hidden="true" className="sr-only">
+          <label htmlFor="contact-hp">Jangan isi kolom ini</label>
+          <input id="contact-hp" type="text" tabIndex={-1} autoComplete="off" data-1p-ignore data-lpignore="true" {...register("hpCheck")} />
+        </div>
+
+        {/* Turnstile — hanya terlihat bila Cloudflare butuh interaksi */}
+        <Turnstile ref={turnstileRef} />
+
+        {/* Pesan gagal kirim */}
         {sendError && (
           <p role="alert" className="text-sm text-[var(--ed-accent)]">
-            {t("contact.send-error")}
+            {t(sendError)}
           </p>
         )}
 

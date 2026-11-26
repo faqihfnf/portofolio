@@ -244,11 +244,13 @@
     "send": "Send Message",
     "sending": "Sending...",
     "send-error": "Your message couldn't be sent. Please try again, or email me directly at faqih.fnf@gmail.com.",
+    "verify-error": "Security check failed. Please reload the page and try again.",
     "errors": {
       "name-min": "Name must be at least 2 characters",
       "email-invalid": "Invalid email address",
       "subject-min": "Subject must be at least 5 characters",
-      "message-min": "Message must be at least 10 characters"
+      "message-min": "Message must be at least 10 characters",
+      "too-long": "This field is too long"
     },
     "info-title": "Contact Info",
     "phone": "Phone",
