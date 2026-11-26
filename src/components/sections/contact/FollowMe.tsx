@@ -7,7 +7,7 @@ export function FollowMe() {
     { href: "https://github.com/faqihfnf", label: "GitHub" },
     { href: "https://www.linkedin.com/in/faqihnurfahmi/", label: "LinkedIn" },
     { href: "https://www.youtube.com/@marifahid", label: "YouTube" },
-    { href: "https://www.instagram.com/faqih.me", label: "Instagram" },
+    { href: "https://www.instagram.com/faqih.fnf", label: "Instagram" },
   ];
 
   return (

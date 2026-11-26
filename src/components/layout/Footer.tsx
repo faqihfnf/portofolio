@@ -8,7 +8,7 @@ const socialLinks = [
   { href: "https://www.linkedin.com/in/faqihnurfahmi/", label: "LinkedIn", Icon: Linkedin },
   { href: "https://www.facebook.com/faqihnurfahmi", label: "Facebook", Icon: Facebook },
   { href: "https://www.youtube.com/@marifahid", label: "YouTube", Icon: Youtube },
-  { href: "https://www.instagram.com/faqih.me", label: "Instagram", Icon: Instagram },
+  { href: "https://www.instagram.com/faqih.fnf", label: "Instagram", Icon: Instagram },
 ];
 
 export default function Footer() {

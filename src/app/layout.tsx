@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     description: "HR Manager bersertifikasi BNSP dengan kemampuan software engineering.",
     url: "https://faqih.id",
     image: "https://faqih.id/profil.png",
-    sameAs: ["https://github.com/faqihfnf", "https://www.linkedin.com/in/faqihnurfahmi/", "https://www.instagram.com/faqih.me", "https://www.youtube.com/@marifahid"],
+    sameAs: ["https://github.com/faqihfnf", "https://www.linkedin.com/in/faqihnurfahmi/", "https://www.instagram.com/faqih.fnf", "https://www.youtube.com/@marifahid"],
     knowsAbout: ["Human Resource Management", "People Management", "Organizational Development", "Digital Transformation", "Software Engineering"],
     hasCredential: {
       "@type": "EducationalOccupationalCredential",
