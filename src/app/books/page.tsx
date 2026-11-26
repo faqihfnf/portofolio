@@ -9,7 +9,7 @@ export const revalidate = 300;
 const description = "Kumpulan ebook gratis karya dan terjemahan Faqih Nur Fahmi dalam format PDF. Masukkan email Anda, dan file dikirim langsung ke inbox.";
 
 export const metadata: Metadata = {
-  title: "Buku dan Ebook Gratis",
+  title: "Buku dan Ebook Karya & Terjemahan",
   description,
   alternates: { canonical: "/books" },
   openGraph: {
@@ -17,14 +17,14 @@ export const metadata: Metadata = {
     url: "/books",
     siteName: "Faqih Nur Fahmi",
     locale: "id_ID",
-    title: "Buku dan Ebook Gratis — Faqih Nur Fahmi",
+    title: "Buku dan Ebook Karya & Terjemahan — Faqih Nur Fahmi",
     description,
     // openGraph di sini menimpa milik root, jadi gambar dari src/app/opengraph-image.tsx harus disebut ulang
     images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Faqih Nur Fahmi — HR Manager dan Software Engineer" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Buku dan Ebook Gratis — Faqih Nur Fahmi",
+    title: "Buku dan Ebook Karya & Terjemahan — Faqih Nur Fahmi",
     description,
   },
 };
