@@ -36,11 +36,11 @@ export default function ProjectsClient({ projects }: ProjectsClientProps) {
           ))}
         </ol>
 
-        {/* Load More */}
+        {/* Load More — halaman detail yang belum tampil tetap ditemukan crawler lewat sitemap.ts */}
         {visibleCount < projects.length && (
           <div className="mt-10 text-center">
             <EditorialButton type="button" onClick={handleLoadMore} variant="primary">
-              Load More
+              {t("common.load-more")}
             </EditorialButton>
           </div>
         )}

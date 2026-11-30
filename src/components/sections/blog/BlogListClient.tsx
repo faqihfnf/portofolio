@@ -222,7 +222,7 @@ export default function BlogListClient({ posts }: BlogListClientProps) {
         {visibleCount < filteredPosts.length && (
           <div className="mt-10 text-center">
             <EditorialButton type="button" onClick={handleLoadMore} variant="primary">
-              Load More
+              {t("common.load-more")}
             </EditorialButton>
           </div>
         )}

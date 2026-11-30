@@ -204,7 +204,8 @@
     "tag": "Projects",
     "title": "My Projects",
     "description": "Here are some of the projects I've worked on.",
-    "detail": "Detail"
+    "detail": "Detail",
+    "empty": "No detailed content for this project yet."
   },
 
   "certificates": {
@@ -256,5 +257,9 @@
     "phone": "Phone",
     "location": "Location",
     "follow-title": "Follow Me"
+  },
+
+  "common": {
+    "load-more": "Load More"
   }
 }

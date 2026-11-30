@@ -203,7 +203,8 @@
     "tag": "Proyek",
     "title": "Proyek Saya",
     "description": "Berikut adalah beberapa proyek yang telah saya kerjakan.",
-    "detail": "Detail"
+    "detail": "Detail",
+    "empty": "Belum ada konten detail untuk proyek ini."
   },
 
   "certificates": {
@@ -255,5 +256,9 @@
     "phone": "Telepon",
     "location": "Lokasi",
     "follow-title": "Ikuti Saya"
+  },
+
+  "common": {
+    "load-more": "Lebih Banyak"
   }
 }

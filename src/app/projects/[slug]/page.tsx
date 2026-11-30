@@ -5,6 +5,7 @@ import { fraunces, inter } from "@/components/editorial/fonts";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import NotionImage from "@/components/ui/NotionImage";
+import ProjectEmptyContent from "@/components/sections/projects/ProjectEmptyContent";
 
 // ISR: halaman disajikan dari cache dan dibuat ulang di latar belakang paling sering tiap 5 menit.
 // Aman karena URL gambar sudah permanen (disalin ke R2), tidak lagi URL Notion yang kedaluwarsa ±1 jam.
@@ -36,8 +37,6 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const description = project.description || `${project.title} — proyek oleh Faqih Nur Fahmi`;
 
-  // Gambar OG tidak diisi dari cover Notion (URL-nya kedaluwarsa ±1 jam),
-  // jadi tetap memakai opengraph-image bawaan situs
   return {
     title: project.title,
     description,
@@ -47,6 +46,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       description,
       type: "article",
       url: `https://faqih.id/projects/${slug}`,
+      // og:image diisi otomatis oleh ./opengraph-image.tsx (cover proyek, atau kartu judul bila tidak ada cover)
       siteName: "Faqih Nur Fahmi",
     },
     twitter: {
@@ -110,7 +110,7 @@ export default async function ProjectDetailPage({ params }: PageProps) {
         {project.cover && <NotionImage src={project.cover} alt={project.title} width={1200} height={630} sizes="(min-width: 1024px) 944px, 100vw" preload className="mt-10 h-auto w-full rounded-[2px] border border-[var(--ed-border)] object-cover" />}
 
         {/* Notion Content */}
-        <div className={project.cover ? "mt-10" : "mt-2"}>{blocks.length > 0 ? <NotionBlockRenderer blocks={blocks} /> : <p className="py-10 text-center text-[var(--ed-text-muted)]">Belum ada konten detail untuk project ini.</p>}</div>
+        <div className={project.cover ? "mt-10" : "mt-2"}>{blocks.length > 0 ? <NotionBlockRenderer blocks={blocks} /> : <ProjectEmptyContent />}</div>
       </div>
     </div>
   );

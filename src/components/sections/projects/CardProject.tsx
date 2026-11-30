@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "motion/react";
 import { Project } from "@/services/notionServices";
 import { useTranslation } from "react-i18next";
@@ -31,7 +32,12 @@ export default function CardProject({ project, index }: CardProjectProps) {
         {/* Judul serif + tautan */}
         <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
           <h3 className="ed-serif text-xl tracking-tight md:text-2xl">
-            {liveUrl ? (
+            {/* Judul membuka halaman detail di situs ini; tautan Live/GitHub jadi pilihan sekunder */}
+            {slug ? (
+              <Link href={`/projects/${slug}`} className="transition-colors hover:text-[var(--ed-accent)]">
+                {title}
+              </Link>
+            ) : liveUrl ? (
               <a href={liveUrl} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-[var(--ed-accent)]">
                 {title}
               </a>
@@ -52,9 +58,9 @@ export default function CardProject({ project, index }: CardProjectProps) {
               </a>
             )}
             {slug && (
-              <a href={`/projects/${slug}`} className="ed-link text-[11px] uppercase tracking-[0.18em]">
+              <Link href={`/projects/${slug}`} className="ed-link text-[11px] uppercase tracking-[0.18em]">
                 {t("projects.detail")}
-              </a>
+              </Link>
             )}
           </div>
         </div>
