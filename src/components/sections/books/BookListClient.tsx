@@ -7,23 +7,32 @@ import { useTranslation } from "react-i18next";
 import SectionHeader from "@/components/editorial/SectionHeader";
 import { fraunces, inter } from "@/components/editorial/fonts";
 import { AnimateOnScroll, enterOnLoad } from "@/components/ui/animate-on-scroll";
+import { EditorialButton } from "@/components/editorial/EditorialButton";
 import type { Book } from "@/services/books/types";
 import BookCard from "./BookCard";
 
 const ALL = "All";
+// 8 = dua baris penuh di grid 4 kolom (desktop)
+const INITIAL_COUNT = 8;
 
 // Pencarian dan filter topik mengikuti halaman blog: state biasa, URL tidak berubah.
 export default function BookListClient({ books }: { books: Book[] }) {
   const { t } = useTranslation();
   const [selectedTopic, setSelectedTopic] = useState(ALL);
   const [searchQuery, setSearchQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(INITIAL_COUNT);
   const topicScrollRef = useRef<HTMLDivElement>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
 
   const topicCounts = new Map<string, number>([[ALL, books.length]]);
   books.flatMap((book) => book.topics).forEach((topic) => topicCounts.set(topic, (topicCounts.get(topic) ?? 0) + 1));
-  const allTopics = [ALL, ...Array.from(topicCounts.keys()).filter((topic) => topic !== ALL).sort((a, b) => a.localeCompare(b, "id"))];
+  const allTopics = [
+    ALL,
+    ...Array.from(topicCounts.keys())
+      .filter((topic) => topic !== ALL)
+      .sort((a, b) => a.localeCompare(b, "id")),
+  ];
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const filteredBooks = books.filter((book) => {
@@ -50,6 +59,10 @@ export default function BookListClient({ books }: { books: Book[] }) {
     return () => observer.disconnect();
   }, [allTopics.length]);
 
+  const handleLoadMore = () => {
+    setVisibleCount((prev) => Math.min(prev + INITIAL_COUNT, filteredBooks.length));
+  };
+
   const scrollTopics = (direction: -1 | 1) => {
     const el = topicScrollRef.current;
     if (!el) return;
@@ -70,7 +83,10 @@ export default function BookListClient({ books }: { books: Book[] }) {
             <input
               type="search"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setVisibleCount(INITIAL_COUNT);
+              }}
               placeholder={t("books.search-placeholder")}
               aria-label={t("books.search-placeholder")}
               className="w-full bg-transparent px-3 py-3 text-sm text-[var(--ed-text)] placeholder:text-[var(--ed-text-muted)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
@@ -79,7 +95,10 @@ export default function BookListClient({ books }: { books: Book[] }) {
               <button
                 type="button"
                 aria-label={t("books.clear-search")}
-                onClick={() => setSearchQuery("")}
+                onClick={() => {
+                  setSearchQuery("");
+                  setVisibleCount(INITIAL_COUNT);
+                }}
                 className="flex-shrink-0 cursor-pointer text-[var(--ed-text-muted)] transition-colors hover:text-[var(--ed-accent)]"
               >
                 <X size={16} strokeWidth={1.5} />
@@ -119,6 +138,7 @@ export default function BookListClient({ books }: { books: Book[] }) {
                     aria-pressed={isActive}
                     onClick={(e) => {
                       setSelectedTopic(topic);
+                      setVisibleCount(INITIAL_COUNT);
                       e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
                     }}
                     className={`relative flex-shrink-0 cursor-pointer whitespace-nowrap py-3.5 text-[11px] uppercase tracking-[0.18em] transition-colors ${isActive ? "text-[var(--ed-accent)]" : "text-[var(--ed-text-muted)] hover:text-[var(--ed-text-secondary)]"}`}
@@ -135,10 +155,18 @@ export default function BookListClient({ books }: { books: Book[] }) {
 
         {filteredBooks.length > 0 ? (
           <ul className="grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 md:gap-x-8 md:gap-y-14 lg:grid-cols-4">
-            {filteredBooks.map((book, index) => {
+            {filteredBooks.slice(0, visibleCount).map((book, index) => {
               const enter = enterOnLoad(index, 4, 60);
               return (
-                <motion.li key={book.id} className={enter?.className} style={enter?.style} initial={enter ? false : { opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-40px" }} transition={{ duration: 0.45, delay: (index % 4) * 0.06 }}>
+                <motion.li
+                  key={book.id}
+                  className={enter?.className}
+                  style={enter?.style}
+                  initial={enter ? false : { opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-40px" }}
+                  transition={{ duration: 0.45, delay: (index % 4) * 0.06 }}
+                >
                   <BookCard book={book} />
                 </motion.li>
               );
@@ -163,6 +191,15 @@ export default function BookListClient({ books }: { books: Book[] }) {
           <div className="border-y border-[var(--ed-border)] px-4 py-20 text-center">
             <p className="ed-serif text-2xl italic tracking-tight text-[var(--ed-text)]">{t("books.empty-title")}</p>
             <p className="mx-auto mt-3 max-w-md leading-relaxed text-[var(--ed-text-secondary)]">{t("books.empty-description")}</p>
+          </div>
+        )}
+
+        {/* Load More — sama dengan blog; halaman detail buku tetap ditemukan crawler lewat sitemap.ts */}
+        {visibleCount < filteredBooks.length && (
+          <div className="mt-12 text-center">
+            <EditorialButton type="button" onClick={handleLoadMore} variant="primary">
+              {t("common.load-more")}
+            </EditorialButton>
           </div>
         )}
       </section>
